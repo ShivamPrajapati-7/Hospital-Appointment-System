@@ -2,116 +2,121 @@ package com.shivaminteractive.hospital_appointment_system
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import kotlin.jvm.java
+import com.shivaminteractive.hospital_appointment_system.databinding.ActivityRegistrationActvityBinding
+import com.shivaminteractive.hospital_appointment_system.ui.registration.RegistrationEvent
+import com.shivaminteractive.hospital_appointment_system.ui.registration.RegistrationTab
+import com.shivaminteractive.hospital_appointment_system.ui.registration.RegistrationViewModel
 
 class Registration_Actvity : AppCompatActivity() {
 
-    lateinit var Doctor_regisration: Button
-    lateinit var Patient_regisration: Button
-
-
-
-
-    var regstatus: String?=null//status of patient and docter
+    private lateinit var binding: ActivityRegistrationActvityBinding
+    val viewModel: RegistrationViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        setContentView(R.layout.activity_registration_actvity)
+        binding = ActivityRegistrationActvityBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
-
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
 
-        //fatching docter fragment
         if (savedInstanceState == null) {
-            supportFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, DoctorRagistrationFragement())
-                .commit()
+            viewModel.selectTab(RegistrationTab.DOCTOR)
         }
 
-        Doctor_regisration=findViewById(R.id.Doctor_registration)
-        Patient_regisration=findViewById(R.id.Patient_registration)
-
-
-
-        //docter registration btn
-        Doctor_regisration.setOnClickListener {
-            setdoctor()
-        }
-
-
-        //patient registration btn
-        Patient_regisration.setOnClickListener {
-            setpatient()
-        }
-
-
-
-
+        setupObservers()
+        setupListeners()
     }
 
+    private fun setupListeners() {
+        binding.DoctorRegistration.setOnClickListener {
+            viewModel.selectTab(RegistrationTab.DOCTOR)
+        }
 
-    //patient btn function
-    fun setpatient() {
+        binding.PatientRegistration.setOnClickListener {
+            viewModel.selectTab(RegistrationTab.PATIENT)
+        }
+    }
 
-        Patient_regisration.setTextColor(ContextCompat.getColor(this, R.color.white))
+    private fun setupObservers() {
+        viewModel.currentTab.observe(this) { tab ->
+            when (tab) {
+                RegistrationTab.DOCTOR -> setDoctorView()
+                RegistrationTab.PATIENT -> setPatientView()
+                else -> {}
+            }
+        }
 
-        Doctor_regisration.setTextColor(ContextCompat.getColor(this, R.color.black))
+        viewModel.registrationEvent.observe(this) { event ->
+            event ?: return@observe
+            when (event) {
+                is RegistrationEvent.NavigateToPatientDashboard -> {
+                    val intent = Intent(this, patient_dashboard_activity::class.java).apply {
+                        putExtra("fullname", event.user.fullname)
+                        putExtra("gender", event.user.gender)
+                        putExtra("email", event.user.email)
+                        putExtra("phone_no", event.user.phoneNumber)
+                        putExtra("BloodGroup", event.user.bloodGroup)
+                    }
+                    startActivity(intent)
+                    finish()
+                }
+                is RegistrationEvent.ShowError -> {
+                    Toast.makeText(this, event.message, Toast.LENGTH_LONG).show()
+                }
+            }
+            viewModel.onEventHandled()
+        }
+    }
 
-        Doctor_regisration.setBackgroundResource(R.drawable.noramlbtn)
-        Patient_regisration.setBackgroundResource(R.drawable.login)
+    private fun setPatientView() {
+        binding.PatientRegistration.setTextColor(ContextCompat.getColor(this, R.color.white))
+        binding.DoctorRegistration.setTextColor(ContextCompat.getColor(this, R.color.black))
+
+        binding.DoctorRegistration.setBackgroundResource(R.drawable.noramlbtn)
+        binding.PatientRegistration.setBackgroundResource(R.drawable.login)
 
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, Patient_registration_Fragment())
             .commit()
     }
 
-    //docter btn function
-    fun setdoctor() {
+    private fun setDoctorView() {
+        binding.DoctorRegistration.setBackgroundResource(R.drawable.login)
+        binding.PatientRegistration.setBackgroundResource(R.drawable.noramlbtn)
 
-        Doctor_regisration.setBackgroundResource(R.drawable.login)
-        Patient_regisration.setBackgroundResource(R.drawable.noramlbtn)
-
-        Patient_regisration.setTextColor(ContextCompat.getColor(this, R.color.black))
-
-        Doctor_regisration.setTextColor(ContextCompat.getColor(this, R.color.white))
+        binding.PatientRegistration.setTextColor(ContextCompat.getColor(this, R.color.black))
+        binding.DoctorRegistration.setTextColor(ContextCompat.getColor(this, R.color.white))
 
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, DoctorRagistrationFragement())
             .commit()
-
     }
 
-    //Taking Data From other activity
-    fun takedata(fullname:String,gender:String, email: String , phoneNumber: String,bloodgroup:String,status: String)
-    {
-        val patient_name=fullname
-        regstatus= status.toString()
-
-        if(status=="Patient")
-        {
-                //opening patient activity and sending data to dashboard
-                var intent = Intent(this, patient_dashboard_activity::class.java)
-                intent.putExtra("fullname",fullname)
-                intent.putExtra("gender",gender)
-                intent.putExtra("email",email)
-                intent.putExtra("phone_no",phoneNumber)
-                intent.putExtra("BloodGroup",bloodgroup)
-                startActivity(intent)
-
-
+    fun takedata(fullname: String, gender: String, email: String, phoneNumber: String, bloodgroup: String, status: String) {
+        if (status == "Patient") {
+            viewModel.registerPatient(
+                fullname = fullname,
+                gender = gender,
+                email = email,
+                phoneNumber = phoneNumber,
+                bloodGroup = bloodgroup,
+                password = "",
+                confirmPassword = "",
+                isConsentChecked = true
+            )
         }
     }
-
 }
