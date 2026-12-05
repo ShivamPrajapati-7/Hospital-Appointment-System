@@ -64,11 +64,19 @@ class Registration_Actvity : AppCompatActivity() {
             when (event) {
                 is RegistrationEvent.NavigateToPatientDashboard -> {
                     val intent = Intent(this, patient_dashboard_activity::class.java).apply {
+                        putExtra("uid", event.user.uid)
                         putExtra("fullname", event.user.fullname)
                         putExtra("gender", event.user.gender)
                         putExtra("email", event.user.email)
                         putExtra("phone_no", event.user.phoneNumber)
                         putExtra("BloodGroup", event.user.bloodGroup)
+                    }
+                    startActivity(intent)
+                    finish()
+                }
+                is RegistrationEvent.NavigateToDoctorDashboard -> {
+                    val intent = Intent(this, Doctor_DashBoard_Activity::class.java).apply {
+                        putExtra("uid", event.user.uid)
                     }
                     startActivity(intent)
                     finish()
@@ -103,20 +111,5 @@ class Registration_Actvity : AppCompatActivity() {
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, DoctorRagistrationFragement())
             .commit()
-    }
-
-    fun takedata(fullname: String, gender: String, email: String, phoneNumber: String, bloodgroup: String, status: String) {
-        if (status == "Patient") {
-            viewModel.registerPatient(
-                fullname = fullname,
-                gender = gender,
-                email = email,
-                phoneNumber = phoneNumber,
-                bloodGroup = bloodgroup,
-                password = "",
-                confirmPassword = "",
-                isConsentChecked = true
-            )
-        }
     }
 }

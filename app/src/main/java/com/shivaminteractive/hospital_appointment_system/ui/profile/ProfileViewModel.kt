@@ -11,6 +11,7 @@ class ProfileViewModel : ViewModel() {
     val profileState: LiveData<User.PatientUser> = _profileState
 
     fun loadProfile(
+        uid: String?,
         fullname: String?,
         gender: String?,
         email: String?,
@@ -18,6 +19,7 @@ class ProfileViewModel : ViewModel() {
         bloodGroup: String?
     ) {
         _profileState.value = User.PatientUser(
+            uid = uid ?: "",
             fullname = fullname ?: "",
             email = email ?: "",
             phoneNumber = phoneNumber ?: "",

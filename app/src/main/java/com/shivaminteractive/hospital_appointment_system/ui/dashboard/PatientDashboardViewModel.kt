@@ -14,6 +14,7 @@ class PatientDashboardViewModel : ViewModel() {
     val greetingText: LiveData<String> = _greetingText
 
     fun setPatientData(
+        uid: String?,
         fullname: String?,
         gender: String?,
         email: String?,
@@ -21,6 +22,7 @@ class PatientDashboardViewModel : ViewModel() {
         bloodGroup: String?
     ) {
         val user = User.PatientUser(
+            uid = uid ?: "",
             fullname = fullname ?: "Patient",
             email = email ?: "",
             phoneNumber = phoneNumber ?: "",

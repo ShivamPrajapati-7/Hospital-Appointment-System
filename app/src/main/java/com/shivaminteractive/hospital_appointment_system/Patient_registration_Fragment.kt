@@ -34,6 +34,10 @@ class Patient_registration_Fragment : Fragment() {
 
         viewModel = ViewModelProvider(requireActivity())[RegistrationViewModel::class.java]
 
+        viewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
+            binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
+        }
+
         binding.patientDateOfBirth.setOnClickListener {
             showDatePicker()
         }
@@ -51,6 +55,8 @@ class Patient_registration_Fragment : Fragment() {
             val password = binding.patientPassword.text.toString()
             val confirmPassword = binding.patientConfirmPassword.text.toString()
             val isConsent = binding.concent.isChecked
+            val dob = binding.patientDateOfBirth.text.toString()
+            val address = binding.patientAddress.text.toString()
 
             viewModel.registerPatient(
                 fullname = fullname,
@@ -60,7 +66,9 @@ class Patient_registration_Fragment : Fragment() {
                 bloodGroup = bloodGroup,
                 password = password,
                 confirmPassword = confirmPassword,
-                isConsentChecked = isConsent
+                isConsentChecked = isConsent,
+                dob = dob,
+                address = address
             )
         }
     }

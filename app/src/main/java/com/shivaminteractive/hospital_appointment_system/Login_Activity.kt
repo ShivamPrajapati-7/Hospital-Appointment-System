@@ -2,6 +2,7 @@ package com.shivaminteractive.hospital_appointment_system
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -39,15 +40,30 @@ class Login_Activity : AppCompatActivity() {
     }
 
     private fun setupObservers() {
+        viewModel.isLoading.observe(this) { isLoading ->
+            binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
+        }
+
         viewModel.loginEvent.observe(this) { event ->
             event ?: return@observe
             when (event) {
                 is LoginEvent.NavigateToDoctorDashboard -> {
-                    startActivity(Intent(this, Doctor_DashBoard_Activity::class.java))
+                    val intent = Intent(this, Doctor_DashBoard_Activity::class.java).apply {
+                        putExtra("uid", event.user.uid)
+                    }
+                    startActivity(intent)
                     finish()
                 }
                 is LoginEvent.NavigateToPatientDashboard -> {
-                    startActivity(Intent(this, patient_dashboard_activity::class.java))
+                    val intent = Intent(this, patient_dashboard_activity::class.java).apply {
+                        putExtra("uid", event.user.uid)
+                        putExtra("fullname", event.user.fullname)
+                        putExtra("gender", event.user.gender)
+                        putExtra("email", event.user.email)
+                        putExtra("phone_no", event.user.phoneNumber)
+                        putExtra("BloodGroup", event.user.bloodGroup)
+                    }
+                    startActivity(intent)
                     finish()
                 }
                 is LoginEvent.NavigateToRegistration -> {
