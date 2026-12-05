@@ -1,57 +1,55 @@
 # Hospital Appointment System
 
-An Android application built with Kotlin, Material Design 3, and Firebase (Authentication & Cloud Firestore). It connects patients with doctors, allowing seamless doctor discovery, slot selection, appointment booking, and appointment management.
+An Android application built with Kotlin, Material Design 3, ViewBinding, MVVM Architecture, and Firebase (Authentication & Cloud Firestore). It connects patients with doctors, allowing seamless doctor discovery, slot selection, appointment booking, and appointment management.
 
 ---
 
-## 📱 Features Completed So Far
+## 📱 Features & Highlights
 
-### 1. 🔐 User Authentication & Role-Based Access
+### 1. 🏗️ MVVM Architecture & Clean Code
+- **Model-View-ViewModel Pattern**: Separation of UI, business logic, and data layer.
+- **Repository Layer**: Centralized `AuthRepository` managing authentication and registration logic.
+- **State Management**: LiveData & Reactive UI observers for clean unidirectional data flow.
+- **Type-Safe ViewBinding**: Elimination of `findViewById` across all Activities and Fragments.
+
+### 2. 🔐 User Authentication & Role-Based Access
 - **Dual User Roles**: Support for **Patient** and **Doctor** user types.
 - **Firebase Authentication**: Secure email/password login and registration.
-- **Registration Flow**: Dedicated fragments for Patient (`Patient_registration_Fragment`) and Doctor (`DoctorRagistrationFragement`) registration.
-- **Firestore User Profiles**: User information (Name, Email, Role, License Number, Phone, DOB, etc.) stored in the `users` collection.
-- **Role Redirection**: Automatic routing upon login to either Patient Dashboard or Doctor Dashboard based on user role.
+- **Registration Flow**: Dedicated fragments for Patient (`Patient_registration_Fragment`) and Doctor (`DoctorRagistrationFragement`) registration managed by `RegistrationViewModel`.
+- **Firestore User Profiles**: Stored user details (Name, Email, Role, License Number, Phone, DOB, etc.) in Cloud Firestore.
+- **Role Redirection**: Automatic routing upon login (`LoginViewModel`) to either Patient Dashboard or Doctor Dashboard based on user role.
 
-### 2. 🏠 Patient Dashboard
-- **Fragment-Based Architecture**: Modular `patient_dashboard_Fragment` managed inside `patient_dashboard_activity`.
-- **Personalized Header**: Dynamic greeting displaying the patient's full name fetched from Firestore.
+### 3. 🏠 Patient Dashboard & Profile
+- **Personalized Header**: Dynamic greeting displaying the patient's full name fetched via `PatientDashboardViewModel`.
 - **Quick Action Banners**: One-tap access to Book Appointment, Medical Records, and Prescriptions.
-- **Upcoming Appointment Preview**: Displays next scheduled appointment details (Doctor Name, Specialization, Date/Time, Confirmation Status).
-- **Health Tools**: Quick access cards for Health Tips, Precautions, and Feedback.
+- **Patient Profile**: Detailed profile screen ([ProfileActivity.kt](file:///D:/Hospital_Appointment_System/app/src/main/java/com/shivaminteractive/hospital_appointment_system/ProfileActivity.kt)) managed by `ProfileViewModel`.
 - **Bottom Navigation**: Tab navigation between Dashboard, Appointments List, Chat, and Profile.
 
-### 3. 👨‍⚕️ Doctor Discovery & Selection
-- **Doctor List Screen**: `ChoiseDoctorFragment` displays all active doctors fetched in real-time from Firestore (`role == "doctor"`).
-- **Custom Doctor Cards**: `doctorAdaptor` displays doctor name, specialization, rating, and avatar.
-- **Seamless Navigation**: Passing doctor credentials (`doctorUid`, name, specialization, rating) directly into the scheduling screen.
+### 4. 👨‍⚕️ Doctor Discovery & Selection
+- **Doctor List Screen**: Displays active doctors fetched in real-time from Firestore (`role == "doctor"`).
+- **Custom Doctor Cards**: Displays doctor name, specialization, rating, and avatar.
 
-### 4. 📅 Smart Appointment Scheduling
-- **Dynamic Week Date Selector**: `dateadaptor` generates horizontal week dates (`Datamodel`) with active selection state.
-- **Grid Time Slot Picker**: `timeAdaptor` provides grid-based time slots (e.g., 09:00 AM – 06:00 PM).
-- **Double-Booking Prevention**: Automatically queries Firestore for booked slots under selected doctor & date, disabling already reserved slots in real-time.
+### 5. 📅 Smart Appointment Scheduling
+- **Dynamic Week Date Selector**: Generates horizontal week dates with active selection state.
+- **Grid Time Slot Picker**: Provides grid-based time slots.
+- **Double-Booking Prevention**: Automatically queries Firestore for booked slots under selected doctor & date, disabling reserved slots in real-time.
 - **Consultation Type**: Toggle between **In-Clinic Visit** and **Video Consultation**.
-- **Atomic Booking Writes**: Generates composite document IDs (`doctorUid_date_time`) and saves complete booking data (Doctor UID, Patient UID, Patient Full Name, Date, Time, Type, Status, Timestamp) to Firestore.
 
-### 5. 📋 All Appointments View
-- **Patient Appointment History**: `all_Appointment_Fragment` lists all appointments for the logged-in patient.
-- **Custom Appointment Cards**: `appointmentAdaptor` displays doctor details, specialization, appointment date/time, and hospital name.
-- **Firestore Filtering**: Real-time Firestore queries filtered by `patientUid`.
-
-### 6. 🩺 Doctor Dashboard
-- Dedicated doctor activity (`Doctor_DashBoard_Activity`) with bottom navigation menu for managing doctor schedules and patient consultations.
+### 6. 📋 All Appointments View
+- **Patient Appointment History**: Lists all appointments for the logged-in patient with real-time status.
 
 ---
 
 ## 🛠️ Tech Stack & Architecture
 
 - **Language**: Kotlin
-- **UI Framework**: Android XML Views, Material Design 3 Components, ViewBinding
-- **Architecture**: Single-Activity / Multi-Fragment Pattern, RecyclerView Adapters, ViewHolders
+- **Architecture**: MVVM (Model-View-ViewModel) + Repository Pattern
+- **UI Framework**: Android XML Views, Material Design 3, ViewBinding
+- **State Management**: LiveData & ViewModel
 - **Backend Services**:
-  - **Firebase Authentication**: User identity & session management
+  - **Firebase Authentication**: Identity & session management
   - **Cloud Firestore**: Real-time NoSQL database
-- **Build System**: Gradle Version Catalog (`libs.versions.toml`), Android Gradle Plugin (AGP 9.3.1)
+- **Build System**: Gradle Version Catalog (`libs.versions.toml`), AGP
 
 ---
 
@@ -59,25 +57,29 @@ An Android application built with Kotlin, Material Design 3, and Firebase (Authe
 
 ```text
 com.shivaminteractive.hospital_appointment_system/
-├── MainActivity.kt                      # Welcome / Splash Screen
-├── Login_Activity.kt                    # Authentication Screen
-├── Registration_Actvity.kt              # Role Selection & Registration Container
-├── Patient_registration_Fragment.kt      # Patient Registration Form
-├── DoctorRagistrationFragement.kt       # Doctor Registration Form
-├── patient_dashboard_activity.kt        # Patient Shell Activity (Bottom Nav)
-├── patient_dashboard_Fragment.kt         # Patient Home / Dashboard View
-├── BookAppointmentActivity.kt           # Appointment Flow Container
-├── ChoiseDoctorFragment.kt              # Doctor List Screen
-├── appointment_schedule_Fragment.kt     # Date, Time Slot & Booking Confirmation
-├── all_Appointment_Fragment.kt          # Patient Appointments List Screen
-├── Doctor_DashBoard_Activity.kt         # Doctor Home / Dashboard Activity
-├── doctor.kt                            # Data Model: Doctor
-├── models.kt                            # Data Models: Datamodel, TimeSlotModel
-├── appointment.kt                       # Data Model: Appointment
-├── doctorAdaptor.kt                     # Adapter for Doctor List
-├── dateadaptor.kt                       # Adapter for Date Selector
-├── timeAdaptor.kt                       # Adapter for Time Slots
-└── appointmentAdaptor.kt                # Adapter for Appointments List
+├── data/
+│   ├── model/
+│   │   └── User.kt                     # Data Models: PatientUser, DoctorUser, AuthResult
+│   └── repository/
+│       └── AuthRepository.kt           # Authentication & Registration Repository
+├── ui/
+│   ├── login/
+│   │   └── LoginViewModel.kt           # Login ViewModel & Events
+│   ├── registration/
+│   │   └── RegistrationViewModel.kt    # Registration ViewModel & Tab State
+│   ├── dashboard/
+│   │   ├── PatientDashboardViewModel.kt
+│   │   └── DoctorDashboardViewModel.kt
+│   └── profile/
+│       └── ProfileViewModel.kt         # Profile ViewModel
+├── MainActivity.kt                     # Entry Screen
+├── Login_Activity.kt                   # Login Activity
+├── Registration_Actvity.kt             # Registration Container Activity
+├── Patient_registration_Fragment.kt     # Patient Registration Form
+├── DoctorRagistrationFragement.kt      # Doctor Registration Form
+├── patient_dashboard_activity.kt       # Patient Shell Activity
+├── ProfileActivity.kt                  # Patient Profile View
+└── Doctor_DashBoard_Activity.kt        # Doctor Shell Activity
 ```
 
 ---
